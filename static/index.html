@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive College Timetable Generator — Design custom timetables for your institution with smart scheduling, constraint handling, and beautiful exports.">
+    <title>TimetableAI — Interactive College Timetable Generator</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+    <!-- Vercel Analytics -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+    <!-- Animated Background Paths -->
+    <div class="bg-paths-container">
+        <svg class="bg-paths bg-paths-1" viewBox="0 0 696 316" fill="none" preserveAspectRatio="none">
+            <path d="M-380 -189C-380 -189 -312 216 152 343C616 470 684 875 684 875" stroke="currentColor" stroke-width="0.5" class="anim-path p0"/>
+            <path d="M-375 -195C-375 -195 -307 210 157 337C621 464 689 869 689 869" stroke="currentColor" stroke-width="0.52" class="anim-path p1"/>
+            <path d="M-370 -201C-370 -201 -302 204 162 331C626 458 694 863 694 863" stroke="currentColor" stroke-width="0.54" class="anim-path p2"/>
+            <path d="M-360 -213C-360 -213 -292 192 172 319C636 446 704 851 704 851" stroke="currentColor" stroke-width="0.58" class="anim-path p3"/>
+            <path d="M-345 -231C-345 -231 -277 174 187 301C651 428 719 833 719 833" stroke="currentColor" stroke-width="0.63" class="anim-path p4"/>
+            <path d="M-330 -249C-330 -249 -262 156 202 283C666 410 734 815 734 815" stroke="currentColor" stroke-width="0.68" class="anim-path p5"/>
+            <path d="M-310 -273C-310 -273 -242 132 222 259C686 386 754 791 754 791" stroke="currentColor" stroke-width="0.75" class="anim-path p6"/>
+            <path d="M-285 -303C-285 -303 -217 102 247 229C711 356 779 761 779 761" stroke="currentColor" stroke-width="0.83" class="anim-path p7"/>
+            <path d="M-255 -339C-255 -339 -187 66 277 193C741 320 809 725 809 725" stroke="currentColor" stroke-width="0.93" class="anim-path p8"/>
+        </svg>
+        <svg class="bg-paths bg-paths-2" viewBox="0 0 696 316" fill="none" preserveAspectRatio="none">
+            <path d="M-380 -189C-380 -189 -312 216 152 343C616 470 684 875 684 875" stroke="currentColor" stroke-width="0.5" class="anim-path p0"/>
+            <path d="M-385 -195C-385 -195 -317 210 147 337C611 464 679 869 679 869" stroke="currentColor" stroke-width="0.52" class="anim-path p1"/>
+            <path d="M-390 -201C-390 -201 -322 204 142 331C606 458 674 863 674 863" stroke="currentColor" stroke-width="0.54" class="anim-path p2"/>
+            <path d="M-400 -213C-400 -213 -332 192 132 319C596 446 664 851 664 851" stroke="currentColor" stroke-width="0.58" class="anim-path p3"/>
+            <path d="M-415 -231C-415 -231 -347 174 117 301C581 428 649 833 649 833" stroke="currentColor" stroke-width="0.63" class="anim-path p4"/>
+            <path d="M-430 -249C-430 -249 -362 156 102 283C566 410 634 815 634 815" stroke="currentColor" stroke-width="0.68" class="anim-path p5"/>
+            <path d="M-450 -273C-450 -273 -382 132 82 259C546 386 614 791 614 791" stroke="currentColor" stroke-width="0.75" class="anim-path p6"/>
+            <path d="M-475 -303C-475 -303 -407 102 57 229C521 356 589 761 589 761" stroke="currentColor" stroke-width="0.83" class="anim-path p7"/>
+            <path d="M-505 -339C-505 -339 -437 66 27 193C491 320 559 725 559 725" stroke="currentColor" stroke-width="0.93" class="anim-path p8"/>
+        </svg>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner">
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="ring"></div>
+            </div>
+            <h3>Generating Your Timetable</h3>
+            <p>Applying scheduling algorithms<span class="loading-dots"></span></p>
+        </div>
+    </div>
+
+    <!-- Save Config Modal -->
+    <div class="modal-overlay" id="saveModal">
+        <div class="modal-content">
+            <h3>💾 Save Configuration</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 0.9rem;">Save your current setup for future use.</p>
+            <div class="form-group">
+                <label>Configuration Name</label>
+                <input type="text" class="form-input" id="configNameInput" placeholder="e.g. Spring 2026 Setup">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary btn-small" onclick="closeSaveModal()">Cancel</button>
+                <button class="btn btn-primary btn-small" onclick="saveConfiguration()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="app-header" id="appHeader">
+            <div class="logo-icon">📅</div>
+            <h1>TimetableAI</h1>
+            <p class="subtitle">Design custom timetables for your institution with smart scheduling and conflict resolution</p>
+        </header>
+
+        <!-- Stepper -->
+        <nav class="stepper-container" id="stepperContainer">
+            <div class="stepper" id="stepper">
+                <!-- Steps rendered by JS -->
+            </div>
+        </nav>
+
+        <!-- Wizard Card -->
+        <main class="wizard-card" id="wizardCard">
+            <!-- Step content rendered by JS -->
+        </main>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection">
+            <!-- Timetable results rendered by JS -->
+        </section>
+
+    </div>
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- TimetableAI Scripts -->
+    <script src="/static/supabase.js"></script>
+    <script src="/static/auth.js"></script>
+    <script src="/static/db.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
